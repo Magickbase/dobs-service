@@ -1,0 +1,68 @@
+import type { NextApiRequest, NextApiResponse } from 'next'
+import { getDataFromBtcfs, getDob0Traits } from '@/utils/api'
+import { getNervapeInfoFromBtcFs } from '@/utils/parser/dob0'
+// import { NERVAPE_WHITELIST } from '@/utils/whitelist'
+
+const cache = new Map()
+
+const getNervapeTraits = async (result: string) => {
+  const output: { name: string, traits: [{ String: string }] }[] = JSON.parse(JSON.parse(result).render_output)
+  if (!Array.isArray(output)) return null
+  const traits: Record<string, string> = {}
+  output.forEach(attribute => {
+    traits[attribute.name] = attribute.traits[0].String
+  })
+  const bgRef = traits['prev.bg']
+  if (bgRef.startsWith('btcfs://')) {
+    const id = bgRef.slice('btcfs://'.length)
+    const witness = await getDataFromBtcfs(id)
+    const data = getNervapeInfoFromBtcFs(witness)
+    if (data) {
+      traits['protocol'] = data.protocol
+      traits['media_type'] = data.mediaType
+      traits['asset'] =
+        // NERVAPE_WHITELIST.includes(bgRef) ? `${process.env.STATIC_FILE_SERVICE}/nervape/${id}.png` :
+        `0x${data.image}`
+    }
+  }
+  return traits
+}
+
+const handler = async (req: NextApiRequest, res: NextApiResponse) => {
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end()
+  }
+
+  const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
+  const ids: string[] = payload.ids?.split(',') ?? []
+
+  if (!Array.isArray(ids)) {
+    throw new Error('ids must be an array')
+  }
+
+  const missingIds = ids.filter(id => !cache.has(id))
+
+  if (missingIds.length) {
+    const data = await getDob0Traits(missingIds).catch(() => [])
+    await Promise.allSettled(missingIds.map(async (id, i) => {
+      try {
+        const dob = data[i]
+        if (dob.result) {
+          const traits = await getNervapeTraits(dob.result)
+          if (!traits) return
+          cache.set(id, traits)
+        }
+      } catch (e) {
+        console.error(e)
+
+      }
+    }))
+  }
+
+  const dobs = ids.map(id => cache.get(id))
+
+  res.status(200).json({ dobs })
+
+}
+
+export default handler
