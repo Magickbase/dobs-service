@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { getDataFromBtcfs, getDob0Traits } from '@/utils/api'
 import { getNervapeInfoFromBtcFs } from '@/utils/parser/dob0'
-// import { NERVAPE_WHITELIST } from '@/utils/whitelist'
+import { NERVAPE_WHITELIST } from '@/utils/whitelist'
 
 const cache = new Map()
 
@@ -20,9 +20,7 @@ const getNervapeTraits = async (result: string) => {
     if (data) {
       traits['protocol'] = data.protocol
       traits['media_type'] = data.mediaType
-      traits['asset'] =
-        // NERVAPE_WHITELIST.includes(bgRef) ? `${process.env.STATIC_FILE_SERVICE}/nervape/${id}.png` :
-        `0x${data.image}`
+      traits['asset'] = NERVAPE_WHITELIST.includes(bgRef) ? `${process.env.STATIC_FILE_SERVICE}/nervape/${id}.png` : `0x${data.image}`
     }
   }
   return traits
