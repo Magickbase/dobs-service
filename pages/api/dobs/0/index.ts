@@ -3,6 +3,7 @@ import { getDataFromBtcfs, getDob0Traits } from '@/utils/api'
 import { getNervapeInfoFromBtcFs } from '@/utils/parser/dob0'
 import { NERVAPE_WHITELIST } from '@/utils/whitelist'
 
+const MAX_CACHE_SIZE = 1000
 const cache = new Map()
 
 const getNervapeTraits = async (result: string) => {
@@ -36,6 +37,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (!Array.isArray(ids)) {
     throw new Error('ids must be an array')
+  }
+
+  if (cache.size > MAX_CACHE_SIZE) {
+    Object.keys(cache).slice(30).forEach(key => cache.delete(key))
   }
 
   const missingIds = ids.filter(id => !cache.has(id))
