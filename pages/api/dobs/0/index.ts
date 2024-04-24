@@ -7,11 +7,11 @@ const MAX_CACHE_SIZE = 1000
 const cache = new Map()
 
 const getNervapeTraits = async (result: string) => {
-  const output: { name: string, traits: [{ String: string }] }[] = JSON.parse(JSON.parse(result).render_output)
+  const output: { name: string, traits: [{ String: string, Number: number }] }[] = JSON.parse(JSON.parse(result).render_output)
   if (!Array.isArray(output)) return null
   const traits: Record<string, string> = {}
   output.forEach(attribute => {
-    traits[attribute.name] = attribute.traits[0].String
+    traits[attribute.name] = Object.values(attribute.traits[0]).toString()
   })
   const bgRef = traits['prev.bg']
   if (bgRef.startsWith('btcfs://')) {
