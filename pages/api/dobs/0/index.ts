@@ -7,14 +7,25 @@ const MAX_CACHE_SIZE = 1000
 const cache = new Map()
 
 const getNervapeTraits = async (result: string) => {
-  const output: { name: string, traits: [{ String: string, Number: number }] }[] = JSON.parse(JSON.parse(result).render_output)
+  let decoded: { render_output: string, dob_content: { id: number, dna: string } }
+  let output: { name: string, traits: [{ String: string, Number: number }] }[]
+  try {
+    decoded = JSON.parse(result)
+    output = JSON.parse(decoded.render_output)
+  } catch {
+    return null
+  }
   if (!Array.isArray(output)) return null
-  const traits: Record<string, string> = {}
+  const traits: Record<string, string> = decoded.dob_content ? {
+    dob_id: decoded.dob_content.id !== undefined && decoded.dob_content.id !== null ? `${decoded.dob_content.id}` : '',
+    dob_dna: decoded.dob_content.dna ?? ''
+  } : {}
   output.forEach(attribute => {
     traits[attribute.name] = Object.values(attribute.traits[0]).toString()
   })
+  const type = traits['prev.type']
   const bgRef = traits['prev.bg']
-  if (bgRef.startsWith('btcfs://')) {
+  if (type === 'image' && bgRef.startsWith('btcfs://')) {
     const id = bgRef.slice('btcfs://'.length)
     const witness = await getDataFromBtcfs(id)
     const data = getNervapeInfoFromBtcFs(witness)
