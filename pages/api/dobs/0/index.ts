@@ -16,10 +16,10 @@ const getNervapeTraits = async (result: string) => {
     return null
   }
   if (!Array.isArray(output)) return null
-  const traits: Record<string, string> = {
-    dob_id: `${decoded.dob_content?.id}`,
-    dob_dna: decoded.dob_content?.dna ?? ''
-  }
+  const traits: Record<string, string> = decoded.dob_content ? {
+    dob_id: decoded.dob_content.id !== undefined && decoded.dob_content.id !== null ? `${decoded.dob_content.id}` : '',
+    dob_dna: decoded.dob_content.dna ?? ''
+  } : {}
   output.forEach(attribute => {
     traits[attribute.name] = Object.values(attribute.traits[0]).toString()
   })
