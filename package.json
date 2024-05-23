@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@nervina-labs/dob-render": "0.0.0",
     "bitcoinjs-lib": "^6.1.5",
     "next": "14.2.2",
     "react": "^18",
