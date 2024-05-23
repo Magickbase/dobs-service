@@ -11,7 +11,7 @@ export const getUnicornTraits = async (outputs: Array<RenderOutput>) => {
   const svg = await renderTextSvg(renderOptions)
   const res: Record<string, string | number> = {
     media_type: 'image/svg+xml',
-    asset: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+    asset: `0x${Buffer.from(svg).toString('hex')}`
   }
   renderOptions.items.forEach(i => {
     res[i.name] = i.text
