@@ -70,11 +70,11 @@ interface RenderOutputs {
 
 const is = {
   nervapeContent: (content: any): content is Content.Nervape => {
-    return 'id' in content && 'dna' in content && content.id !== undefined && content.id !== null
+    return content && typeof content === 'object' && 'id' in content && 'dna' in content && content.id !== undefined && content.id !== null
   },
 
   unicornContent: (content: any): content is Content.Unicorn => {
-    return 'dna' in content && 'cell_id' in content && 'block_number' in content
+    return content && typeof content === 'object' && 'dna' in content && 'cell_id' in content && 'block_number' in content
   },
   unicornRenderOutputs: (outputs: any): outputs is RenderOutputs => {
     return Array.isArray(outputs) && outputs.some(i => i.name === UnicornAttrKey.WuXingYinYang) && outputs.some(i => i.name === UnicornAttrKey.PrevVar)
