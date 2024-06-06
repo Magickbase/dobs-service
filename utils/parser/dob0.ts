@@ -1,18 +1,45 @@
-import { script } from 'bitcoinjs-lib'
+import { script, opcodes } from 'bitcoinjs-lib'
 import { getDataFromBtcfs } from '@/utils/api'
 import { NERVAPE_WHITELIST } from '@/utils/whitelist'
 import { getUnicornTraits, UnicornAttrKey } from './unicorn'
 
+interface Resource {
+
+  protocol: string, mediaType: string, image: string
+}
+
+// Image info is wrapped between OP_IF and OP_ENDIF
 export const getNervapeInfoFromBtcFs = (data: string) => {
   if (!data) return null
   const res = script.decompile(Buffer.from(data, 'hex'))
   if (!res) return null
-  const protocol = res[4].toString() // DOB
-  const mediaType = res[6].toString() // image/png
-  const image = Buffer.concat(res.slice(8, -1) as Buffer[]).toString('hex')
-  return {
-    protocol, mediaType, image
-  }
+
+  const resources: Array<Resource> = []
+
+  let elm: Array<Buffer> | null = null
+
+  res.forEach(v => {
+    if (v === opcodes.OP_IF) {
+      elm = []
+      return
+    }
+    if (!elm) return
+
+    if (v === opcodes.OP_ENDIF) {
+      const protocol = elm[0].toString() // DOB
+      const mediaType = elm[1].toString() // image/png
+      const image = Buffer.concat(elm.slice(2)).toString('hex')
+      resources.push({ protocol, mediaType, image })
+      // parse
+      elm = null
+      return
+    }
+    if (typeof v === 'number') return
+
+    elm.push(v)
+  })
+  if (resources.length === 0) return null
+  return resources[0]
 }
 
 namespace Content {
