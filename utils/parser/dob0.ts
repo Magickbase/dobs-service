@@ -117,15 +117,30 @@ export const getGeneralTraits = async (outputs: Array<RenderOutputs>) => {
   })
 
   const type = traits['prev.type']
+
+  if (type !== 'image') {
+    return traits
+  }
+
   const bgRef = traits['prev.bg']
-  if (type === 'image' && bgRef.startsWith('btcfs://')) {
-    const id = bgRef.slice('btcfs://'.length)
-    const witness = await getDataFromBtcfs(id)
-    const data = getNervapeInfoFromBtcFs(witness)
-    if (data) {
-      traits['protocol'] = data.protocol
-      traits['media_type'] = data.mediaType
-      traits['asset'] = NERVAPE_WHITELIST.includes(bgRef) ? `${process.env.STATIC_FILE_SERVICE}/nervape/${id}.png` : `0x${data.image}`
+  switch (true) {
+    case bgRef.startsWith('btcfs://'): {
+      const id = bgRef.slice('btcfs://'.length)
+      const witness = await getDataFromBtcfs(id)
+      const data = getNervapeInfoFromBtcFs(witness)
+      if (data) {
+        traits['protocol'] = data.protocol
+        traits['media_type'] = data.mediaType
+        traits['asset'] = NERVAPE_WHITELIST.includes(bgRef) ? `${process.env.STATIC_FILE_SERVICE}/nervape/${id}.png` : `0x${data.image}`
+      }
+      break
+    }
+    case bgRef.startsWith('https://'): {
+      traits['asset'] = bgRef
+      break
+    }
+    default: {
+      // ignore
     }
   }
   return traits
