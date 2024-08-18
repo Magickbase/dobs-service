@@ -24,6 +24,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'OPTIONS') {
     return res.status(204).end()
   }
+  // get Ip
+  const ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+  console.info(`request from ${ip}`)
 
   const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
   const ids: string[] = payload.ids?.split(',') ?? []
