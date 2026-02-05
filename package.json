@@ -11,7 +11,7 @@
   "dependencies": {
     "@nervina-labs/dob-render": "0.0.0",
     "bitcoinjs-lib": "^6.1.5",
-    "next": "14.2.2",
+    "next": "15.5.10",
     "react": "^18",
     "react-dom": "^18"
   },
